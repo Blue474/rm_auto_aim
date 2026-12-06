@@ -51,7 +51,6 @@ class MinimalPublisher : public rclcpp::Node
       // Calculate the angle of the target at the time of impact, determine if any plates are valid targets at that point in time,
       // aim at CM of valid target plate that is closest to head on.
 
-        RCLCPP_INFO(this->get_logger(), "I heard'", msg->data.c_str());
       float ttt; // Time to Target for a projectile
       const float Ps = 10.0f; // Projectile speed in m/s. Placeholder value
       float x = msg->position.x;
@@ -63,18 +62,18 @@ class MinimalPublisher : public rclcpp::Node
       float post_theta; // theta once the projectile hits the target
       float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
 
-      float a = vx*vx + vy*vy - (Ps*Ps)
-      float b = 2*(x*vx + y*vy)
-      float c = x*x + y*y
-      float discriminant = (b*b) - 4*(a)*(c)
+      float a = vx*vx + vy*vy - (Ps*Ps);
+      float b = 2*(x*vx + y*vy);
+      float c = x*x + y*y;
+      float discriminant = (b*b) - 4*(a)*(c);
       if(discriminant < 0){
         return;
       }
 
       float ttt1;
       float ttt2;
-      ttt1 = -b+std::sqrt(discriminant)/(2a)
-      ttt2 = -b-std::sqrt(discriminant)/(2a)
+      ttt1 = -b+std::sqrt(discriminant)/(2*a);
+      ttt2 = -b-std::sqrt(discriminant)/(2*a);
 
       if(ttt1 > ttt2){
         if(ttt2 > 0){
@@ -113,7 +112,7 @@ class MinimalPublisher : public rclcpp::Node
       publisher_->publish(message);
 
     }
-    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
+    //rclcpp::Subscription<auto_aim_interfaces::msg::Target>::SharedPtr subscription_;
 
   private:
     rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;

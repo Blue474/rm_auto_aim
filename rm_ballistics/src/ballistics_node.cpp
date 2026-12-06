@@ -1,0 +1,129 @@
+#include <chrono>
+#include <functional>
+#include <memory>
+#include <string>
+#include <cmath>
+
+#include "rclcpp/rclcpp.hpp"
+#include "std_msgs/msg/string.hpp"
+#include "auto_aim_interfaces/msg/target.hpp"
+#define PI 3.141592653589793f
+
+using namespace std::chrono_literals;
+
+/* This example creates a subclass of Node and uses std::bind() to register a
+* member function as a callback from the timer. */
+
+class MinimalPublisher : public rclcpp::Node
+{
+  public:
+    struct vec3 {
+      float x;
+      float y;
+      float z;
+    };
+    struct vec2 {
+      float x;
+      float y;
+    };
+
+    MinimalPublisher()
+    : Node("minimal_publisher"), count_(0)
+    {
+      publisher_ = this->create_publisher<std_msgs::msg::String>("/ballistics", 3);
+
+      subscription_ = this->create_subscription<auto_aim_interfaces::msg::Target>(
+     "/tracker/target", rclcpp::SensorDataQoS(),
+     std::bind(&MinimalPublisher::info_recieved, this, std::placeholders::_1))
+      subscription_.subscribe(this, "/tracker/target", rclcpp::SensorDataQoS().get_rmw_qos_profile());
+
+    }
+
+  private:
+    void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
+    {
+      // assumes the gun is the origin
+      // If this is actually deployed, make sure that the position information is relative to the robot and that
+      // the angles are relative to the robots starting angle
+      // Assumes the armor plates are placed evenly at pi/2
+
+      // calculate the amount of time necessary for a projectile to hit the radius of the target (assume the target is a circle),
+      // Calculate the angle of the target at the time of impact, determine if any plates are valid targets at that point in time,
+      // aim at CM of valid target plate that is closest to head on.
+
+        RCLCPP_INFO(this->get_logger(), "I heard'", msg->data.c_str());
+      float ttt; // Time to Target for a projectile
+      const float Ps = 10.0f; // Projectile speed in m/s. Placeholder value
+      float x = msg->position.x;
+      float y = msg->position.y;
+      float vx = msg->velocity.x;
+      float vy = msg->velocity.y;
+      float w = msg->v_yaw; // angular velocity
+      float theta = msg->yaw;
+      float post_theta; // theta once the projectile hits the target
+      float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
+
+      float a = vx*vx + vy*vy - (Ps*Ps)
+      float b = 2*(x*vx + y*vy)
+      float c = x*x + y*y
+      float discriminant = (b*b) - 4*(a)*(c)
+      if(discriminant < 0){
+        return;
+      }
+
+      float ttt1;
+      float ttt2;
+      ttt1 = -b+std::sqrt(discriminant)/(2a)
+      ttt2 = -b-std::sqrt(discriminant)/(2a)
+
+      if(ttt1 > ttt2){
+        if(ttt2 > 0){
+            ttt = ttt2;
+        } else if(ttt1 > 0){
+            ttt = ttt1;
+        }
+      } else if(ttt1 > 0){
+        ttt = ttt1;
+      } else if(ttt2 > 0){
+        ttt = ttt2;
+      } else{
+        return;
+      }
+
+      post_theta = theta + (w*ttt);
+
+      float angle_to_target = std::atan2(y,x);
+      float shortestDist=1000000000.0f; // infinity
+      int index = -1;
+      for(int i=0;i<4;++i){
+        float tx = r*std::cos(post_theta + (PI/2*i))+x;
+        float ty = r*std::sin(post_theta + (PI/2*i))+y;
+        if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
+            shortestDist = std::sqrt((tx*tx)+(ty*ty));
+            index = i;
+        }
+      }
+      // aiming unit vector. Assumes no gravity
+      float ux = (x/(Ps*ttt)) + (xv/Ps);
+      float uy = (y/(Ps*ttt)) + (yv/Ps);
+
+      auto message = std_msgs::msg::String();
+      message.data = "Hello, world! " + std::to_string(count_++);
+      RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
+      publisher_->publish(message);
+
+    }
+    rclcpp::Subscription<std_msgs::msg::String>::SharedPtr subscription_;
+
+  private:
+    rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;
+    size_t count_;
+};
+
+int main(int argc, char * argv[])
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<MinimalPublisher>());
+  rclcpp::shutdown();
+  return 0;
+}

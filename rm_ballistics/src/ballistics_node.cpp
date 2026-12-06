@@ -108,7 +108,7 @@ class MinimalPublisher : public rclcpp::Node
       float uy = (y/(Ps*ttt)) + (vy/Ps);
 
       auto message = std_msgs::msg::String();
-      message.data = "Hello, world! " + std::to_string(count_++);
+      message.data = "ux:"+ std::to_string(ux) + '\n' + "uy" + std::to_string(uy);
       RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
       publisher_->publish(message);
 

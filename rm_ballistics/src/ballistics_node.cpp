@@ -34,7 +34,7 @@ class MinimalPublisher : public rclcpp::Node
 
       subscription_ = this->create_subscription<auto_aim_interfaces::msg::Target>(
      "/tracker/target", rclcpp::SensorDataQoS(),
-     std::bind(&MinimalPublisher::info_recieved, this, std::placeholders::_1))
+     std::bind(&MinimalPublisher::info_recieved, this, std::placeholders::_1));
       subscription_.subscribe(this, "/tracker/target", rclcpp::SensorDataQoS().get_rmw_qos_profile());
 
     }

@@ -2,10 +2,10 @@ cmake_minimum_required(VERSION 3.8)
 project(rm_ballistics)
 
 find_package(ament_cmake_auto REQUIRED)
+ament_auto_find_build_dependencies()
 
-install(PROGRAMS
+ament_auto_add_executable(ballistics_node
   src/ballistics_node.cpp
-  DESTINATION lib/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

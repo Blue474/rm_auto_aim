@@ -103,8 +103,8 @@ class MinimalPublisher : public rclcpp::Node
         }
       }
       // aiming unit vector. Assumes no gravity
-      float ux = (x/(Ps*ttt)) + (xv/Ps);
-      float uy = (y/(Ps*ttt)) + (yv/Ps);
+      float ux = (x/(Ps*ttt)) + (vx/Ps);
+      float uy = (y/(Ps*ttt)) + (vy/Ps);
 
       auto message = std_msgs::msg::String();
       message.data = "Hello, world! " + std::to_string(count_++);
@@ -116,6 +116,7 @@ class MinimalPublisher : public rclcpp::Node
 
   private:
     rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;
+    rclcpp::Subscription<auto_aim_interfaces::msg::Target>::SharedPtr subscription_;
     size_t count_;
 };
 

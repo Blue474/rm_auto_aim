@@ -112,8 +112,8 @@ class MinimalPublisher : public rclcpp::Node
       // aiming unit vector. Assumes no gravity
       
 
-      float ux = predictedX;//((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
-      float uy = predictedY;//((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);
+      float ux = prediction.x;//((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
+      float uy = prediction.y;//((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);
       float m = std::sqrt(ux*ux + uy*uy);
       ux /= m;
       uy /= m;

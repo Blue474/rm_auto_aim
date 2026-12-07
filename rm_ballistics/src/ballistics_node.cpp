@@ -62,6 +62,23 @@ class MinimalPublisher : public rclcpp::Node
       }
       return temp;
     }
+    float[] calculatePredictedPlateLocation(){
+      int index = -1;
+      float predictedX;
+      float predictedY;
+      for(int i=0;i<4;++i){
+        float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
+        float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);
+        if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
+            shortestDist = std::sqrt((tx*tx)+(ty*ty));
+            predictedX = tx;
+            predictedY = ty;
+            index = i;
+        }
+      }
+      return {predictedX,predictedY}
+    }
+
     void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
     {
       // assumes the gun is the origin
@@ -93,24 +110,18 @@ class MinimalPublisher : public rclcpp::Node
 
       float angle_to_target = std::atan2(y,x);
       float shortestDist=1000000000.0f; // infinity
-      int index = -1;
-      float predictedX;
-      float predictedY;
-      for(int i=0;i<4;++i){
-        float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
-        float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);
-        if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
-            shortestDist = std::sqrt((tx*tx)+(ty*ty));
-            predictedX = tx;
-            predictedY = ty;
-            index = i;
+
+      for(int i=0;i<5;++i){
+        float* prediction = calculatePredictedPlateLocation();
+        ttt = calculateTimeToTarget(0,0,*prediction,*(prediction++),Ps);
+        if(ttt < 0){
+          return;
         }
       }
+      
+      
       // aiming unit vector. Assumes no gravity
-      ttt = calculateTimeToTarget(0,0,predictedX,predictedY,Ps);
-      if(ttt < 0){
-        return;
-      }
+      
 
       float ux = predictedX;//((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
       float uy = predictedY;//((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);

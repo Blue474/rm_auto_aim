@@ -17,15 +17,6 @@ using namespace std::chrono_literals;
 class MinimalPublisher : public rclcpp::Node
 {
   public:
-    struct vec3 {
-      float x;
-      float y;
-      float z;
-    };
-    struct vec2 {
-      float x;
-      float y;
-    };
 
     MinimalPublisher()
     : Node("minimal_publisher"), count_(0)
@@ -55,9 +46,9 @@ class MinimalPublisher : public rclcpp::Node
       float ttt; // Time to Target for a projectile
       const float Ps = 10.0f; // Projectile speed in m/s. Placeholder value
       float x = msg->position.x;
-      float y = msg->position.y;
+      float y = msg->position.z;
       float vx = msg->velocity.x;
-      float vy = msg->velocity.y;
+      float vy = msg->velocity.z;
       float w = msg->v_yaw; // angular velocity
       float theta = msg->yaw;
       float post_theta; // theta once the projectile hits the target

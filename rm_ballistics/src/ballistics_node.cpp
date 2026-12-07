@@ -106,6 +106,9 @@ class MinimalPublisher : public rclcpp::Node
       // aiming unit vector. Assumes no gravity
       float ux = (x/(Ps*ttt)) + (vx/Ps);
       float uy = (y/(Ps*ttt)) + (vy/Ps);
+      float m = std::sqrt(ux*ux + uy*uy);
+      ux /= m;
+      uy /= m;
 
       auto message = std_msgs::msg::String();
       message.data = "ux:"+ std::to_string(ux) + '\n' + "uy" + std::to_string(uy);

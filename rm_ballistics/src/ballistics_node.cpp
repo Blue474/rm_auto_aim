@@ -97,7 +97,7 @@ class MinimalPublisher : public rclcpp::Node
       post_theta = theta + (w*ttt);
 
       float angle_to_target = std::atan2(y,x);
-      
+      vec2 prediction;
 
       for(int i=0;i<5;++i){
         vec2 prediction = calculatePredictedPlateLocation(r, post_theta, x, vx, ttt, y, vy);

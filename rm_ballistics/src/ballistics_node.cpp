@@ -17,7 +17,10 @@ using namespace std::chrono_literals;
 class MinimalPublisher : public rclcpp::Node
 {
   public:
-
+    struct vec2{
+      float x;
+      float y;
+    };
     MinimalPublisher()
     : Node("minimal_publisher"), count_(0)
     {
@@ -62,7 +65,7 @@ class MinimalPublisher : public rclcpp::Node
       }
       return temp;
     }
-    float[] calculatePredictedPlateLocation(){
+    vec2 calculatePredictedPlateLocation(){
       int index = -1;
       float predictedX;
       float predictedY;
@@ -76,7 +79,10 @@ class MinimalPublisher : public rclcpp::Node
             index = i;
         }
       }
-      return {predictedX,predictedY}
+      vec2 a;
+      a.x = predictedX;
+      a.y = predictedY;
+      return a;
     }
 
     void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
@@ -112,8 +118,8 @@ class MinimalPublisher : public rclcpp::Node
       float shortestDist=1000000000.0f; // infinity
 
       for(int i=0;i<5;++i){
-        float* prediction = calculatePredictedPlateLocation();
-        ttt = calculateTimeToTarget(0,0,*prediction,*(prediction++),Ps);
+        vec2 prediction = calculatePredictedPlateLocation();
+        ttt = calculateTimeToTarget(0,0,prediction.x,prediction.y,Ps);
         if(ttt < 0){
           return;
         }

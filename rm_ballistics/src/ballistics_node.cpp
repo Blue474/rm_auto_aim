@@ -64,8 +64,8 @@ class MinimalPublisher : public rclcpp::Node
 
       float ttt1;
       float ttt2;
-      ttt1 = -b+std::sqrt(discriminant)/(2*a);
-      ttt2 = -b-std::sqrt(discriminant)/(2*a);
+      ttt1 = (-b+std::sqrt(discriminant))/(2*a);
+      ttt2 = (-b-std::sqrt(discriminant))/(2*a);
 
       if(ttt1 > ttt2){
         if(ttt2 > 0){
@@ -87,8 +87,8 @@ class MinimalPublisher : public rclcpp::Node
       float shortestDist=1000000000.0f; // infinity
       int index = -1;
       for(int i=0;i<4;++i){
-        float tx = r*std::cos(post_theta + (PI/2*i))+x;
-        float ty = r*std::sin(post_theta + (PI/2*i))+y;
+        float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
+        float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);
         if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
             shortestDist = std::sqrt((tx*tx)+(ty*ty));
             index = i;

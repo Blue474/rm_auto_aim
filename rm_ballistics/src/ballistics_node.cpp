@@ -107,7 +107,7 @@ class MinimalPublisher : public rclcpp::Node
         }
       }
       // aiming unit vector. Assumes no gravity
-      ttt = calculateTimeToTarget(vx,vy,predictedX,predictedY,Ps);
+      ttt = calculateTimeToTarget(0,0,predictedX,predictedY,Ps);
       if(ttt < 0){
         return;
       }

@@ -112,8 +112,8 @@ class MinimalPublisher : public rclcpp::Node
         return;
       }
 
-      float ux = ((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
-      float uy = ((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);
+      float ux = predictedX;//((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
+      float uy = predictedY;//((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);
       float m = std::sqrt(ux*ux + uy*uy);
       ux /= m;
       uy /= m;

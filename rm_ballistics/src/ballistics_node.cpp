@@ -97,14 +97,15 @@ class MinimalPublisher : public rclcpp::Node
       post_theta = theta + (w*ttt);
 
       float angle_to_target = std::atan2(y,x);
-      float shortestDist=1000000000.0f; // infinity
+      
 
       for(int i=0;i<5;++i){
-        vec2 prediction = calculatePredictedPlateLocation();
+        vec2 prediction = calculatePredictedPlateLocation(r, post_theta, x, vx, ttt, y, vy);
         ttt = calculateTimeToTarget(0,0,prediction.x,prediction.y,Ps);
         if(ttt < 0){
           return;
         }
+        post_theta = theta + (w*ttt);
       }
       
       
@@ -124,10 +125,11 @@ class MinimalPublisher : public rclcpp::Node
 
     }
 
-    vec2 calculatePredictedPlateLocation(){
+    vec2 calculatePredictedPlateLocation(float r, float post_theta, float x, float vx, float ttt, float y, float vy){
       int index = -1;
       float predictedX;
       float predictedY;
+      float shortestDist=1000000000.0f; // infinity
       for(int i=0;i<4;++i){
         float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
         float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);

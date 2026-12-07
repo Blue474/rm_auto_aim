@@ -84,7 +84,7 @@ class MinimalPublisher : public rclcpp::Node
       float post_theta; // theta once the projectile hits the target
       float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
 
-      ttt = calculateTimeToTarget(vx,vy,x,y);
+      ttt = calculateTimeToTarget(vx,vy,x,y,Ps);
       if(ttt < 0){
         return;
       }
@@ -107,7 +107,7 @@ class MinimalPublisher : public rclcpp::Node
         }
       }
       // aiming unit vector. Assumes no gravity
-      ttt = calculateTimeToTarget(vx,vy,predictedX,predictedY);
+      ttt = calculateTimeToTarget(vx,vy,predictedX,predictedY,Ps);
       if(ttt < 0){
         return;
       }

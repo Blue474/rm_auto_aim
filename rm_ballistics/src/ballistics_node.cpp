@@ -54,9 +54,9 @@ class MinimalPublisher : public rclcpp::Node
       float post_theta; // theta once the projectile hits the target
       float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
 
-      float a = vx*vx + vy*vy - (Ps*Ps);
-      float b = 2*(x*vx + y*vy);
-      float c = x*x + y*y;
+      float a = (vx*vx) + (vy*vy) - (Ps*Ps);
+      float b = 2*((x*vx) + (y*vy));
+      float c = (x*x) + (y*y);
       float discriminant = (b*b) - 4*(a)*(c);
       if(discriminant < 0){
         return;

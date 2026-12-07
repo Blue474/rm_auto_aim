@@ -32,31 +32,10 @@ class MinimalPublisher : public rclcpp::Node
     }
 
   private:
-    void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
-    {
-      // assumes the gun is the origin
-      // If this is actually deployed, make sure that the position information is relative to the robot and that
-      // the angles are relative to the robots starting angle
-      // Assumes the armor plates are placed evenly at pi/2
-
-      // calculate the amount of time necessary for a projectile to hit the radius of the target (assume the target is a circle),
-      // Calculate the angle of the target at the time of impact, determine if any plates are valid targets at that point in time,
-      // aim at CM of valid target plate that is closest to head on.
-
-      float ttt; // Time to Target for a projectile
-      const float Ps = 10.0f; // Projectile speed in m/s. Placeholder value
-      float x = msg->position.x;
-      float y = msg->position.z;
-      float vx = msg->velocity.x;
-      float vy = msg->velocity.z;
-      float w = msg->v_yaw; // angular velocity
-      float theta = msg->yaw;
-      float post_theta; // theta once the projectile hits the target
-      float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
-
-      float a = (vx*vx) + (vy*vy) - (Ps*Ps);
-      float b = 2*((x*vx) + (y*vy));
-      float c = (x*x) + (y*y);
+    float calculateTimeToTarget(float velX, float velY, float posX, float posY){
+      float a = (velX*velX) + (velY*velY) - (Ps*Ps);
+      float b = 2*((posX*velX) + (posY*velY));
+      float c = (posX*posX) + (posY*posY);
       float discriminant = (b*b) - 4*(a)*(c);
       if(discriminant < 0){
         return;
@@ -80,23 +59,53 @@ class MinimalPublisher : public rclcpp::Node
       } else{
         return;
       }
+    }
+    void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
+    {
+      // assumes the gun is the origin
+      // If this is actually deployed, make sure that the position information is relative to the robot and that
+      // the angles are relative to the robots starting angle
+      // Assumes the armor plates are placed evenly at pi/2
+
+      // calculate the amount of time necessary for a projectile to hit the radius of the target (assume the target is a circle),
+      // Calculate the angle of the target at the time of impact, determine if any plates are valid targets at that point in time,
+      // aim at CM of valid target plate that is closest to head on.
+
+      float ttt; // Time to Target for a projectile
+      const float Ps = 10.0f; // Projectile speed in m/s. Placeholder value
+      float x = msg->position.x;
+      float y = msg->position.z;
+      float vx = msg->velocity.x;
+      float vy = msg->velocity.z;
+      float w = msg->v_yaw; // angular velocity
+      float theta = msg->yaw;
+      float post_theta; // theta once the projectile hits the target
+      float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
+
+      ttt = calculateTimeToTarget(vx,vy,x,y);
 
       post_theta = theta + (w*ttt);
 
       float angle_to_target = std::atan2(y,x);
       float shortestDist=1000000000.0f; // infinity
       int index = -1;
+      float predictedX;
+      float predictedY;
       for(int i=0;i<4;++i){
         float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
         float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);
         if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
             shortestDist = std::sqrt((tx*tx)+(ty*ty));
+            predictedX = tx;
+            predictedY = ty;
             index = i;
         }
       }
       // aiming unit vector. Assumes no gravity
-      float ux = (x/(Ps*ttt)) + (vx/Ps);
-      float uy = (y/(Ps*ttt)) + (vy/Ps);
+      ttt = calculateTimeToTarget(vx,vy,predictedX,predictedY);
+
+      float ux = ((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
+      float uy = ((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);
       float m = std::sqrt(ux*ux + uy*uy);
       ux /= m;
       uy /= m;

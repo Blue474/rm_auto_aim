@@ -65,25 +65,7 @@ class MinimalPublisher : public rclcpp::Node
       }
       return temp;
     }
-    vec2 calculatePredictedPlateLocation(){
-      int index = -1;
-      float predictedX;
-      float predictedY;
-      for(int i=0;i<4;++i){
-        float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
-        float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);
-        if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
-            shortestDist = std::sqrt((tx*tx)+(ty*ty));
-            predictedX = tx;
-            predictedY = ty;
-            index = i;
-        }
-      }
-      vec2 a;
-      a.x = predictedX;
-      a.y = predictedY;
-      return a;
-    }
+    
 
     void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
     {
@@ -140,6 +122,26 @@ class MinimalPublisher : public rclcpp::Node
       RCLCPP_INFO(this->get_logger(), "Publishing: '%s'", message.data.c_str());
       publisher_->publish(message);
 
+    }
+
+    vec2 calculatePredictedPlateLocation(){
+      int index = -1;
+      float predictedX;
+      float predictedY;
+      for(int i=0;i<4;++i){
+        float tx = r*std::cos(post_theta + (PI/2*i))+x+(vx*ttt);
+        float ty = r*std::sin(post_theta + (PI/2*i))+y+(vy*ttt);
+        if(std::sqrt((tx*tx)+(ty*ty)) < shortestDist){
+            shortestDist = std::sqrt((tx*tx)+(ty*ty));
+            predictedX = tx;
+            predictedY = ty;
+            index = i;
+        }
+      }
+      vec2 a;
+      a.x = predictedX;
+      a.y = predictedY;
+      return a;
     }
     //rclcpp::Subscription<auto_aim_interfaces::msg::Target>::SharedPtr subscription_;
 

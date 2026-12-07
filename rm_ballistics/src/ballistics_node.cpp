@@ -32,13 +32,13 @@ class MinimalPublisher : public rclcpp::Node
     }
 
   private:
-    float calculateTimeToTarget(float velX, float velY, float posX, float posY){
-      float a = (velX*velX) + (velY*velY) - (Ps*Ps);
+    float calculateTimeToTarget(float velX, float velY, float posX, float posY, float projSpeed){
+      float a = (velX*velX) + (velY*velY) - (projSpeed*projSpeed);
       float b = 2*((posX*velX) + (posY*velY));
       float c = (posX*posX) + (posY*posY);
       float discriminant = (b*b) - 4*(a)*(c);
       if(discriminant < 0){
-        return;
+        return -1.0f;
       }
 
       float ttt1;

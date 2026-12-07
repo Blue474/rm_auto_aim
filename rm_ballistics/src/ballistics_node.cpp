@@ -43,22 +43,24 @@ class MinimalPublisher : public rclcpp::Node
 
       float ttt1;
       float ttt2;
+      float temp;
       ttt1 = (-b+std::sqrt(discriminant))/(2*a);
       ttt2 = (-b-std::sqrt(discriminant))/(2*a);
 
       if(ttt1 > ttt2){
         if(ttt2 > 0){
-            ttt = ttt2;
+            temp = ttt2;
         } else if(ttt1 > 0){
-            ttt = ttt1;
+            temp = ttt1;
         }
       } else if(ttt1 > 0){
-        ttt = ttt1;
+        temp = ttt1;
       } else if(ttt2 > 0){
-        ttt = ttt2;
+        temp = ttt2;
       } else{
-        return;
+        return -1.0f;
       }
+      return temp;
     }
     void info_recieved(auto_aim_interfaces::msg::Target::ConstSharedPtr msg)
     {
@@ -83,6 +85,9 @@ class MinimalPublisher : public rclcpp::Node
       float r = (msg->radius_1 + msg->radius_2)/2; //radius of the target
 
       ttt = calculateTimeToTarget(vx,vy,x,y);
+      if(ttt < 0){
+        return;
+      }
 
       post_theta = theta + (w*ttt);
 
@@ -103,6 +108,9 @@ class MinimalPublisher : public rclcpp::Node
       }
       // aiming unit vector. Assumes no gravity
       ttt = calculateTimeToTarget(vx,vy,predictedX,predictedY);
+      if(ttt < 0){
+        return;
+      }
 
       float ux = ((x + (r*std::cos(post_theta + (PI/2*index))))/(Ps*ttt)) + (vx/Ps);
       float uy = ((y + (r*std::sin(post_theta + (PI/2*index))))/(Ps*ttt)) + (vy/Ps);

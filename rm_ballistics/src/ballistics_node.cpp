@@ -100,7 +100,7 @@ class MinimalPublisher : public rclcpp::Node
       vec2 prediction;
 
       for(int i=0;i<5;++i){
-        vec2 prediction = calculatePredictedPlateLocation(r, post_theta, x, vx, ttt, y, vy);
+        prediction = calculatePredictedPlateLocation(r, post_theta, x, vx, ttt, y, vy);
         ttt = calculateTimeToTarget(0,0,prediction.x,prediction.y,Ps);
         if(ttt < 0){
           return;
